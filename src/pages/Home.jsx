@@ -43,8 +43,9 @@ function Home() {
       <div className="hero-visual">
         <div className="photo-frame">
           <img
-            src="/photo_2026-10-04_17-32-28.jpg"
+            src="/Portfolio/photo_2026-10-04_17-32-28.jpg"
             alt="Mukhammadamin"
+            className="hero-image"
           />
         </div>
 

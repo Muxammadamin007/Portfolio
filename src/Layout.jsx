@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-
+import Preloader from "./Preloader";
 function Layout() {
   const [theme, setTheme] = useState("light");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -19,6 +19,7 @@ function Layout() {
 
   return (
     <>
+      <Preloader />
       <nav className="nav">
         <div className="wrap nav-inner">
           <NavLink to="/" className="brand">
