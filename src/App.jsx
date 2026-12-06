@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 
-import data from "./data";
 import Layout from "./Layout";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -46,9 +45,10 @@ function RouteEffects() {
     let page = map[location.pathname];
 
     if (!page && location.pathname.startsWith("/projects/")) {
-      const id = location.pathname.replace("/projects/", "");
-      const project = data.projects.find((item) => item.id === id);
-      page = project ? project.title : "Not found";
+      const name = decodeURIComponent(
+        location.pathname.slice("/projects/".length)
+      );
+      page = name || "Not found";
     }
 
     document.title = `${page ? `${page} · ` : ""}Mukhammadamin Khakimov`;
@@ -70,7 +70,7 @@ function App() {
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />
           <Route path="projects" element={<Projects />} />
-          <Route path="projects/:id" element={<ProjectDetail />} />
+          <Route path="projects/:name" element={<ProjectDetail />} />
           <Route path="contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Route>

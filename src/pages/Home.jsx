@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import data from "../data";
+import { repoNameFromUrl } from "../utils/format";
 
 const pad = (value) => (value < 10 ? `0${value}` : String(value));
 
@@ -157,7 +158,10 @@ function Home() {
         <ol className="work-list">
           {data.projects.map((project, index) => (
             <li key={project.id}>
-              <Link to={`/projects/${project.id}`} className="work-row">
+              <Link
+                to={`/projects/${repoNameFromUrl(project.repo)}`}
+                className="work-row"
+              >
                 <span className="w-num">{pad(index + 1)}</span>
                 <span className="w-title">{project.title}</span>
                 <span className="w-meta">

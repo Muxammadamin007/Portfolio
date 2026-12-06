@@ -1,134 +1,237 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import data from "../data";
+import { ErrorState, LoadingState } from "../components/FetchStatus";
+import {
+  GITHUB_USERNAME,
+  LANGUAGE_ORDER,
+  REPOS_URL
+} from "../config";
+import data, { archiveNote } from "../data";
+import useFetch from "../hooks/useFetch";
+import {
+  displayDescription,
+  languageClass,
+  languageLabel,
+  repoNameFromUrl,
+  timeAgo
+} from "../utils/format";
 
 const pad = (value) => (value < 10 ? `0${value}` : String(value));
 
+const EMPTY = [];
+
+const FEATURED_REPOS = new Set(
+  data.projects.map((project) =>
+    repoNameFromUrl(project.repo).toLowerCase()
+  )
+);
+
+const describeRepo = (repo) =>
+  repo.description?.trim() ||
+  archiveNote(repo.name) ||
+  displayDescription(repo.description);
+
 function Projects() {
-  const [filter, setFilter] = useState("all");
+  const { data: reposData, loading, error, reload } = useFetch(REPOS_URL);
+  const [filter, setFilter] = useState("All");
 
-  const categories = [{ key: "all", label: "All work" }];
-  data.projects.forEach((project) => {
-    if (!categories.some((category) => category.key === project.category)) {
-      categories.push({ key: project.category, label: project.label });
-    }
-  });
+  const repos = Array.isArray(reposData) ? reposData : EMPTY;
 
-  const countFor = (key) =>
-    key === "all"
-      ? data.projects.length
-      : data.projects.filter((project) => project.category === key).length;
+  const languages = useMemo(() => {
+    const counts = new Map();
 
-  const visible = data.projects.filter(
-    (project) => filter === "all" || project.category === filter
-  );
+    repos.forEach((repo) => {
+      const language = languageLabel(repo.language);
+      counts.set(language, (counts.get(language) || 0) + 1);
+    });
+
+    return Array.from(counts.keys()).sort((a, b) => {
+      const aIndex = LANGUAGE_ORDER.indexOf(a);
+      const bIndex = LANGUAGE_ORDER.indexOf(b);
+
+      if (aIndex !== -1 || bIndex !== -1) {
+        if (aIndex === -1) return 1;
+        if (bIndex === -1) return -1;
+        return aIndex - bIndex;
+      }
+
+      return counts.get(b) - counts.get(a) || a.localeCompare(b);
+    });
+  }, [repos]);
+
+  const countFor = (language) =>
+    language === "All"
+      ? repos.length
+      : repos.filter((repo) => languageLabel(repo.language) === language)
+          .length;
+
+  const visible =
+    filter === "All"
+      ? repos
+      : repos.filter((repo) => languageLabel(repo.language) === filter);
 
   return (
     <section className="page">
       <div className="page-mast">
         <span>Index — 003</span>
-        <span>The archive</span>
+        <span>GitHub archive · live</span>
         <span>
-          {pad(data.projects.length)} featured · {data.archive.length} repos
+          {loading ? "Fetching…" : `${pad(repos.length)} public repos`}
         </span>
       </div>
 
       <div className="sheet-head">
-        <span className="kicker">Selected work · 2024 — 2026</span>
+        <span className="kicker">Live from the GitHub REST API</span>
         <h1>
-          Built, broken,
+          Every repository,
           <br />
-          rebuilt<em>.</em>
+          fetched<em>.</em>
         </h1>
         <p>
-          Six projects documented in detail, followed by every public
-          repository on the account. Filter the featured work by type, then
-          open a project for the full story.
+          This page reads <code>users/{GITHUB_USERNAME}/repos</code> through a
+          custom <code>useFetch</code> hook. Filter by language, open a
+          repository for its metadata and last three commits, or go straight
+          to the source on GitHub.
         </p>
       </div>
 
-      <div className="filter-tabs" role="group" aria-label="Filter projects">
-        {categories.map((category) => (
-          <button
-            key={category.key}
-            type="button"
-            className={`filter-tab${filter === category.key ? " is-active" : ""}`}
-            aria-pressed={filter === category.key}
-            onClick={() => setFilter(category.key)}
+      {loading ? (
+        <LoadingState label="Loading repositories from GitHub…" />
+      ) : null}
+
+      {error && !loading ? (
+        <ErrorState
+          error={error}
+          onRetry={reload}
+          title="The repository list did not load."
+        />
+      ) : null}
+
+      {!loading && !error ? (
+        <>
+          <div
+            className="filter-tabs"
+            role="group"
+            aria-label="Filter repositories by language"
           >
-            {category.label} <span className="count">{pad(countFor(category.key))}</span>
-          </button>
-        ))}
-      </div>
-
-      {visible.length ? (
-        <ol className="featured-list">
-          {visible.map((project) => {
-            const index = data.projects.indexOf(project) + 1;
-            return (
-              <li key={project.id}>
-                <Link to={`/projects/${project.id}`} className="featured-row">
-                  <span className="f-num">{pad(index)}</span>
-                  <span>
-                    <span className="f-title">{project.title}</span>
-                    <span className="f-desc">{project.description}</span>
-                  </span>
-                  <span className="f-meta">
-                    <span className="cat">{project.label}</span>
-                    <span>{project.year}</span>
-                    <span>{project.tags.slice(0, 2).join(" · ")}</span>
-                  </span>
-                  <span className="f-arrow">↗</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        <div className="empty-state">No projects in this category yet.</div>
-      )}
-
-      <div className="archive-block">
-        <div className="archive-head">
-          <h2>
-            GitHub archive<em>.</em>
-          </h2>
-          <span className="count">
-            {data.archive.length} public repositories · since 2024
-          </span>
-        </div>
-
-        <div className="archive-table">
-          <div className="ar-head">
-            <span>Repository</span>
-            <span>Note</span>
-            <span>Stack</span>
-            <span>Year</span>
-            <span style={{ textAlign: "right" }}>Links</span>
+            {["All", ...languages].map((language) => (
+              <button
+                key={language}
+                type="button"
+                className={`filter-tab${
+                  filter === language ? " is-active" : ""
+                }`}
+                aria-pressed={filter === language}
+                onClick={() => setFilter(language)}
+              >
+                {language === "All" ? "All languages" : language}{" "}
+                <span className="count">{pad(countFor(language))}</span>
+              </button>
+            ))}
           </div>
 
-          {data.archive.map((item) => (
-            <div className="ar-row" key={item.name}>
-              <span className="ar-name">{item.name}</span>
-              <span className="ar-note">{item.note}</span>
-              <span className="ar-lang">{item.language}</span>
-              <span className="ar-year">{item.year}</span>
-              <span className="ar-links">
-                {item.demo ? (
-                  <a href={item.demo} target="_blank" rel="noopener noreferrer">
-                    Live ↗
-                  </a>
-                ) : (
-                  <span className="muted">—</span>
-                )}
-                <a href={item.repo} target="_blank" rel="noopener noreferrer">
-                  Code ↗
-                </a>
+          <div className="archive-block">
+            <div className="archive-head">
+              <h2>
+                Repositories<em>.</em>
+              </h2>
+              <span className="count">
+                {pad(visible.length)} of {pad(repos.length)} · sorted by last
+                updated
               </span>
             </div>
-          ))}
-        </div>
-      </div>
+
+            {visible.length ? (
+              <div className="archive-table repo-table">
+                <div className="ar-head">
+                  <span>Repository</span>
+                  <span>Description</span>
+                  <span>Language</span>
+                  <span>Updated</span>
+                  <span style={{ textAlign: "right" }}>Links</span>
+                </div>
+
+                {visible.map((repo) => {
+                  const featured = FEATURED_REPOS.has(
+                    repo.name.toLowerCase()
+                  );
+
+                  return (
+                    <div className="ar-row repo-row" key={repo.id}>
+                      <span className="ar-name">
+                        <Link to={`/projects/${repo.name}`}>{repo.name}</Link>
+                        {featured ? (
+                          <span className="featured-mark">Featured plate</span>
+                        ) : null}
+                      </span>
+
+                      <span className="ar-note">
+                        {describeRepo(repo)}
+                      </span>
+
+                      <span className="ar-lang">
+                        <span
+                          className={`lang-dot ${languageClass(repo.language)}`}
+                          aria-hidden="true"
+                        />
+                        {languageLabel(repo.language)}
+                      </span>
+
+                      <span className="ar-year">
+                        {timeAgo(repo.updated_at)}
+                      </span>
+
+                      <span className="ar-links">
+                        <Link to={`/projects/${repo.name}`}>Open</Link>
+                        <a
+                          href={repo.html_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Code ↗
+                        </a>
+                        {repo.homepage ? (
+                          <a
+                            href={repo.homepage}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Live ↗
+                          </a>
+                        ) : null}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="empty-state">
+                <p>
+                  No public repositories written in {filter} yet. The account
+                  may use another language on that project.
+                </p>
+                <button
+                  type="button"
+                  className="btn ghost"
+                  onClick={() => setFilter("All")}
+                >
+                  Show all repositories <span className="arrow">↗</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="api-note">
+            <span className="kicker">No token, no build step</span>
+            <p>
+              Every row above is API data: name, description, language,
+              timestamps and links. Requests are cached for five minutes so
+              moving between pages does not spend the unauthenticated GitHub
+              budget of 60 calls per hour.
+            </p>
+          </div>
+        </>
+      ) : null}
     </section>
   );
 }

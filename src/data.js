@@ -18,7 +18,7 @@ const data = {
     location: "South Korea",
     origin: "Uzbekistan",
     tagline: "I build interfaces that get out of the way.",
-    currently: "Rebuilding this portfolio as a routed React application",
+    currently: "Wiring this portfolio to the GitHub REST API",
     focus: ["React", "Accessibility", "Backend"],
     bio:
       "I am a computer engineering student interested in web development, " +
@@ -210,7 +210,7 @@ const data = {
       description:
         "The portfolio itself: a React single-page app with routed pages, a data layer and an animated preloader.",
       longDescription:
-        "The portfolio is where this course comes together. It started as a single HTML page and grew into a small system: a warm, editorial visual language, a central data file, a shared layout and routed pages for Home, About, Projects, project detail and Contact. A preloader covers the first paint, and every project card reads from the same data source you are looking at now.",
+        "The portfolio is where this course comes together. It started as a single HTML page and grew into a small system: a warm, editorial visual language, a central data file, a shared layout and routed pages for Home, About, Projects, project detail and Contact. The archive, the repository pages and the GitHub profile are now read live through a custom useFetch hook, while the editorial notes stay in one data file.",
       highlights: [
         "React Router routes for every page",
         "Central data layer for all content",
@@ -302,5 +302,17 @@ const data = {
     { name: "19lesson", note: "HTML layout lesson", language: "HTML", year: "2024", demo: null, repo: "https://github.com/Muxammadamin007/19lesson" }
   ]
 };
+
+/* GitHub descriptions are optional on many of the older repositories.
+   The archive notes written for this site make a better fallback than a
+   repeated "no description" line, so expose them by repository name. */
+
+const archiveNotes = new Map(
+  data.archive.map((item) => [item.name.toLowerCase(), item.note])
+);
+
+export function archiveNote(name) {
+  return archiveNotes.get(String(name).toLowerCase()) || "";
+}
 
 export default data;

@@ -1,16 +1,39 @@
+import { PROFILE_URL } from "../config";
 import data from "../data";
+import useFetch from "../hooks/useFetch";
+import { formatDate } from "../utils/format";
 
 const pad = (value) => (value < 10 ? `0${value}` : String(value));
 
+function normalizeUrl(value) {
+  if (!value) return "";
+  return /^https?:\/\//i.test(value) ? value : `https://${value}`;
+}
+
 function About() {
   const profile = data.profile;
+  const { data: github, loading, error, reload } = useFetch(PROFILE_URL);
+
+  const live = github || {};
+  const name = (live.name || profile.fullName).trim();
+  const login = live.login || "Muxammadamin007";
+  const avatar = live.avatar_url || profile.photo;
+  const bio = live.bio || profile.bio;
+  const location = live.location || profile.location;
+
+  const stats = [
+    ["Followers", live.followers],
+    ["Following", live.following],
+    ["Public repos", live.public_repos],
+    ["Public gists", live.public_gists]
+  ];
 
   return (
     <section className="page">
       <div className="page-mast">
         <span>Index — 002</span>
-        <span>Profile</span>
-        <span>{profile.location}</span>
+        <span>Profile · GitHub API</span>
+        <span>{location}</span>
       </div>
 
       <div className="sheet-head">
@@ -20,14 +43,41 @@ function About() {
           <br />a builder<em>.</em>
         </h1>
         <p>{profile.longBio}</p>
+
+        <div className={`profile-source${error ? " is-error" : ""}`}>
+          <span className="source-dot" aria-hidden="true" />
+          <span>
+            {loading
+              ? "Contacting api.github.com for the live profile…"
+              : null}
+            {!loading && !error ? (
+              <>
+                Loaded from <code>/users/{login}</code> ·{" "}
+                <strong>{live.followers}</strong> followers
+              </>
+            ) : null}
+            {error ? (
+              <>GitHub profile unavailable — showing the local copy.</>
+            ) : null}
+          </span>
+          {error ? (
+            <button
+              type="button"
+              className="inline-retry"
+              onClick={reload}
+            >
+              Retry ↻
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <div className="profile-grid">
         <figure className="plate">
-          <img src={profile.photo} alt={`Portrait of ${profile.fullName}`} />
+          <img src={avatar} alt={`Portrait of ${name}`} />
           <figcaption>
-            <span>Plate 01</span>
-            <span>{profile.location}</span>
+            <span>{live.avatar_url ? "GitHub avatar" : "Plate 01"}</span>
+            <span>@{login}</span>
           </figcaption>
         </figure>
 
@@ -35,8 +85,62 @@ function About() {
           <div className="data-list">
             <div className="data-row">
               <span className="k">Name</span>
-              <span className="v">{profile.fullName}</span>
+              <span className="v">{name}</span>
             </div>
+            <div className="data-row">
+              <span className="k">GitHub</span>
+              <span className="v">
+                <a
+                  href={live.html_url || profile.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  @{login} ↗
+                </a>
+              </span>
+            </div>
+            <div className="data-row">
+              <span className="k">Followers</span>
+              <span className="v">
+                {loading ? "Loading…" : live.followers ?? "—"}
+              </span>
+            </div>
+            <div className="data-row">
+              <span className="k">Following</span>
+              <span className="v">
+                {loading ? "Loading…" : live.following ?? "—"}
+              </span>
+            </div>
+            <div className="data-row">
+              <span className="k">Public repos</span>
+              <span className="v">
+                {loading ? "Loading…" : live.public_repos ?? "—"}
+              </span>
+            </div>
+            <div className="data-row">
+              <span className="k">Location</span>
+              <span className="v">{location}</span>
+            </div>
+            <div className="data-row">
+              <span className="k">Joined GitHub</span>
+              <span className="v">
+                {loading ? "Loading…" : formatDate(live.created_at)}
+              </span>
+            </div>
+            {live.blog ? (
+              <div className="data-row">
+                <span className="k">Website</span>
+                <span className="v">
+                  <a
+                    href={normalizeUrl(live.blog)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {live.blog} ↗
+                  </a>
+                </span>
+              </div>
+            ) : null}
             <div className="data-row">
               <span className="k">Student ID</span>
               <span className="v">{profile.studentId}</span>
@@ -45,30 +149,34 @@ function About() {
               <span className="k">University</span>
               <span className="v">{profile.university}</span>
             </div>
-            <div className="data-row">
-              <span className="k">Focus</span>
-              <span className="v">{profile.focus.join(" · ")}</span>
-            </div>
-            <div className="data-row">
-              <span className="k">Languages</span>
-              <span className="v">{profile.languages.join(" · ")}</span>
-            </div>
-            <div className="data-row">
-              <span className="k">Status</span>
-              <span className="v">{profile.availability}</span>
-            </div>
           </div>
 
           <div className="prose">
-            <p>{profile.bio}</p>
+            <p>{bio}</p>
             <p>
               I study at {profile.university} and spend the rest of my time
               rebuilding old exercises until they make sense. The projects on
               this site started as coursework; the archive is everything else
-              that did not fit in a single week.
+              that did not fit in a single week. The portrait and the numbers
+              above are read from the public GitHub profile every time this
+              page opens.
             </p>
           </div>
         </div>
+      </div>
+
+      <div className="vitals profile-vitals">
+        {stats.map(([label, value]) => (
+          <div className="vital" key={label}>
+            <span className="value">
+              {loading ? "…" : value ?? "—"}
+            </span>
+            <span className="label">{label}</span>
+            <span className="note">
+              {error ? "Local fallback" : "Live from GitHub"}
+            </span>
+          </div>
+        ))}
       </div>
 
       <div className="about-cols">

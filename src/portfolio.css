@@ -375,6 +375,13 @@ ol {
   border-color: var(--bone);
 }
 
+button.text-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 /* ---------- Home hero ---------- */
 
 .home-hero {
@@ -2005,6 +2012,345 @@ a.ci-v:hover {
   }
 }
 
+/* ---------- GitHub API states, rows and commits ---------- */
+
+.sheet-head code,
+.prose code {
+  padding: 1px 5px;
+  border: 1px solid var(--hair);
+  background: rgba(243, 238, 227, 0.04);
+  color: var(--sand);
+  font-family: var(--mono);
+  font-size: 0.82em;
+  letter-spacing: 0;
+}
+
+.fetch-state {
+  margin-top: 34px;
+  padding: 40px 0 44px;
+  border-top: 1px solid var(--hair-2);
+  border-bottom: 1px solid var(--hair-2);
+}
+
+.fetch-state .state-kicker {
+  color: var(--lav);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.fetch-state h2 {
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.fetch-state p {
+  max-width: 560px;
+  margin-top: 14px;
+  color: var(--mut);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.fetch-state .btn {
+  margin-top: 22px;
+}
+
+.fetch-state.is-error h2 {
+  color: #ffc4ce;
+}
+
+.load-track {
+  height: 1px;
+  margin-top: 26px;
+  background: var(--hair);
+  overflow: hidden;
+}
+
+.load-track span {
+  display: block;
+  width: 38%;
+  height: 100%;
+  background: var(--lav);
+  animation: fetchSlide 1.2s ease-in-out infinite;
+}
+
+@keyframes fetchSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(365%);
+  }
+}
+
+.detail-fallback {
+  margin-top: 28px;
+}
+
+.repo-table .ar-head,
+.repo-table .ar-row {
+  grid-template-columns: 190px minmax(0, 1fr) 120px 92px 156px;
+}
+
+.repo-row .ar-name a {
+  display: inline-block;
+  border-bottom: 1px solid transparent;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.repo-row .ar-name a:hover {
+  color: var(--lav);
+  border-color: var(--lav);
+}
+
+.featured-mark {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  color: var(--lav);
+  font-family: var(--mono);
+  font-size: 6.5px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.lang-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+  vertical-align: 1px;
+}
+
+.lang-dot.lang-js {
+  background: #f1e05a;
+}
+
+.lang-dot.lang-html {
+  background: #e34c26;
+}
+
+.lang-dot.lang-css {
+  background: var(--lav);
+}
+
+.lang-dot.lang-ts {
+  background: #6ba4e8;
+}
+
+.lang-dot.lang-py {
+  background: #6d9fd1;
+}
+
+.repo-row .ar-lang {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.empty-state p {
+  max-width: 520px;
+  margin: 0 auto 18px;
+  line-height: 1.8;
+}
+
+.api-note {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 26px;
+  margin-top: 54px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hair-2);
+}
+
+.api-note p {
+  max-width: 660px;
+  color: var(--mut);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.commit-list {
+  border-top: 1px solid var(--hair);
+}
+
+.commit-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 20px;
+  gap: 14px;
+  align-items: start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.commit-num {
+  padding-top: 3px;
+  color: var(--lav);
+  font-family: var(--mono);
+  font-size: 8px;
+}
+
+.commit-body {
+  min-width: 0;
+}
+
+.commit-msg {
+  display: block;
+  color: var(--bone);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  transition: color 0.25s ease;
+}
+
+.commit-msg:hover {
+  color: var(--lav);
+}
+
+.commit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin-top: 6px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.commit-sha {
+  color: var(--sand);
+}
+
+.commit-arrow {
+  padding-top: 2px;
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.muted-line {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hair);
+  color: var(--mut);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.inline-retry {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--hair-2);
+  background: transparent;
+  color: var(--lav);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.inline-retry:hover {
+  color: var(--bone);
+  border-color: var(--bone);
+}
+
+.fact-list {
+  display: grid;
+  gap: 8px;
+}
+
+.fact-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.fact-row .k {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.fact-row .v {
+  color: var(--bone);
+  font-size: 10px;
+  text-align: right;
+}
+
+.side-note {
+  color: var(--mut);
+  font-size: 10.5px;
+  line-height: 1.75;
+}
+
+.data-row .v a:hover,
+.profile-source a:hover {
+  color: var(--lav);
+}
+
+.profile-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+  color: var(--mut);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.9px;
+  line-height: 1.7;
+  text-transform: uppercase;
+}
+
+.profile-source code {
+  color: var(--sand);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.profile-source strong {
+  color: var(--bone);
+  font-weight: 500;
+}
+
+.profile-source.is-error {
+  color: #ffc4ce;
+}
+
+.source-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 8px var(--live);
+}
+
+.profile-source.is-error .source-dot {
+  background: #ffc4ce;
+  box-shadow: 0 0 8px #ffc4ce;
+}
+
+.profile-vitals {
+  margin-top: 46px;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1040px) {
@@ -2167,8 +2513,45 @@ a.ci-v:hover {
     grid-row: 1;
   }
 
+  .repo-table .ar-row {
+    grid-template-columns: 1fr auto;
+    gap: 3px 12px;
+    padding: 13px 0;
+  }
+
+  .repo-table .ar-name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .repo-table .ar-note {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .repo-table .ar-lang {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: 2px;
+  }
+
+  .repo-table .ar-year {
+    display: none;
+  }
+
+  .repo-table .ar-links {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
   .detail-aside {
     grid-template-columns: 1fr;
+  }
+
+  .api-note {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 }
 
@@ -2206,6 +2589,15 @@ a.ci-v:hover {
 
   .page {
     padding: 44px 0 80px;
+  }
+
+  .page-mast {
+    font-size: 7.5px;
+    letter-spacing: 1.1px;
+  }
+
+  .page-mast span:nth-child(2) {
+    display: none;
   }
 
   .home-title {
@@ -2324,6 +2716,23 @@ a.ci-v:hover {
     font-size: 22px;
   }
 
+  .commit-row {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .commit-arrow {
+    display: none;
+  }
+
+  .profile-source {
+    font-size: 7.5px;
+  }
+
+  .fetch-state {
+    padding: 32px 0 36px;
+  }
+
   .colophon-grid {
     grid-template-columns: 1fr;
     gap: 22px;
@@ -2338,7 +2747,8 @@ a.ci-v:hover {
   .page,
   .cmd-overlay,
   .cmd-panel,
-  .marquee-track {
+  .marquee-track,
+  .load-track span {
     animation: none;
   }
 

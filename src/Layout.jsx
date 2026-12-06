@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import data from "./data";
 import Preloader from "./Preloader";
+import { repoNameFromUrl } from "./utils/format";
 
 const NAV_ITEMS = [
   { to: "/", label: "Home", number: "01", end: true },
@@ -32,7 +33,7 @@ function CommandPalette({ open, onClose }) {
       base.push({
         label: project.title,
         hint: `${project.label} · ${project.year}`,
-        to: `/projects/${project.id}`
+        to: `/projects/${repoNameFromUrl(project.repo)}`
       });
     });
 
