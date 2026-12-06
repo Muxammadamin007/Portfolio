@@ -1,16 +1,45 @@
-# React + Vite
+# Portfolio — Mukhammadamin Khakimov
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An editorial portfolio built with React, React Router and Vite.
 
-Currently, two official plugins are available:
+**Live:** https://muxammadamin007.github.io/Portfolio/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Pages
 
-## React Compiler
+- `/` — index: hero, student card, vitals, contents and selected work
+- `/about` — profile, education, toolkit, timeline and principles
+- `/projects` — filterable featured work plus a 26-repository GitHub archive
+- `/projects/:id` — project detail pages rendered from the data layer
+- `/contact` — controlled contact form with validation
+- `*` — 404 page
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Design
 
-## Expanding the Oxlint configuration
+Warm ink background, bone text, lavender accent and an oversized Instrument
+Serif display face. Hairline rules, numbered navigation and a `⌘K` / `Ctrl+K`
+command palette that navigates to any page or project.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Stack
+
+- React 19
+- React Router 7 (`HashRouter`, so deep links work on GitHub Pages)
+- Vite
+- Plain CSS with custom properties, no UI framework
+
+## Data
+
+All content lives in [`src/data.js`](src/data.js): profile, stats, principles,
+education, timeline, skills, six featured projects and the full GitHub archive.
+Components read from it; nothing is hardcoded in the markup.
+
+## Development
+
+```bash
+npm install
+npm run dev
+npm run build
+npm run preview
+```
+
+The site is deployed to GitHub Pages by the workflow in
+`.github/workflows/deploy.yaml` on every push to `main`.
