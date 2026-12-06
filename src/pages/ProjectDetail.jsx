@@ -1,87 +1,154 @@
+import { Link, useNavigate, useParams } from "react-router-dom";
+import data from "../data";
 
-import { useParams, Link } from "react-router-dom";
-
-const projectData = {
-  1: {
-    title: "AI Travel Planner",
-    category: "FULL STACK DEVELOPMENT",
-    description:
-      "An AI-powered travel planning application designed to help users discover destinations and organize trips based on their budget and interests.",
-    technologies: ["React", "Node.js", "Express.js", "PostgreSQL", "Sequelize"],
-    status: "In Progress"
-  },
-  2: {
-    title: "JavaScript Projects",
-    category: "FRONTEND DEVELOPMENT",
-    description:
-      "A collection of interactive web applications created to practice JavaScript, responsive design and browser APIs.",
-    technologies: ["HTML", "CSS", "JavaScript"],
-    status: "Completed"
-  },
-  3: {
-    title: "Developer Portfolio",
-    category: "PERSONAL PROJECT",
-    description:
-      "A personal portfolio website showcasing my background, technical skills, projects and journey as a developer.",
-    technologies: ["React", "CSS", "JavaScript", "React Router"],
-    status: "In Progress"
-  },
-  4: {
-    title: "Backend Experiments",
-    category: "BACKEND DEVELOPMENT",
-    description:
-      "A collection of experiments focused on REST APIs, server-side programming and database management.",
-    technologies: ["Node.js", "Express.js", "PostgreSQL"],
-    status: "Learning"
-  }
-};
+const pad = (value) => (value < 10 ? `0${value}` : String(value));
 
 function ProjectDetail() {
   const { id } = useParams();
-  const project = projectData[id];
+  const navigate = useNavigate();
+
+  const project = data.projects.find((item) => item.id === id);
 
   if (!project) {
     return (
-      <section className="wrap section">
-        <h1>Project not found.</h1>
-        <Link to="/projects">← Back to Projects</Link>
+      <section className="page">
+        <div className="nf">
+          <div>
+            <span className="kicker">Error — unknown plate</span>
+            <div className="nf-code">404</div>
+            <h1>
+              No project with that id<em>.</em>
+            </h1>
+            <p>
+              “{id}” is not in the data file. It may have been renamed or
+              removed from the archive.
+            </p>
+            <Link to="/projects" className="btn solid">
+              Back to the archive <span className="arrow">↗</span>
+            </Link>
+          </div>
+        </div>
       </section>
     );
   }
 
+  const index = data.projects.indexOf(project);
+  const next = data.projects[(index + 1) % data.projects.length];
+
   return (
-    <section className="wrap section detail-page">
-      <Link to="/projects" className="back-link">
-        ← BACK TO PROJECTS
-      </Link>
+    <section className="page">
+      <div className="detail-nav">
+        <button
+          type="button"
+          className="text-link"
+          onClick={() => navigate(-1)}
+          style={{ background: "transparent", border: 0, padding: 0, cursor: "pointer" }}
+        >
+          ← Back
+        </button>
+        <Link to="/projects" className="text-link">
+          All projects ↗
+        </Link>
+      </div>
 
-      <span className="section-label">{project.category}</span>
+      <div className="plate-head">
+        <span className="kicker">
+          Plate {pad(index + 1)} · {project.label} · {project.year}
+        </span>
+        <h1>
+          {project.title}
+          <em>.</em>
+        </h1>
+        <p className="plate-lede">{project.description}</p>
+      </div>
 
-      <h1>
-        {project.title}<span className="hero-dot">.</span>
-      </h1>
-
-      <div className="detail-layout">
-        <div className="detail-description">
-          <h2>Overview</h2>
-          <p>{project.description}</p>
+      <div className="spec-grid">
+        <div className="spec">
+          <span className="k">Role</span>
+          <span className="v">{project.role}</span>
         </div>
+        <div className="spec">
+          <span className="k">Status</span>
+          <span className="v">{project.status}</span>
+        </div>
+        <div className="spec">
+          <span className="k">Year</span>
+          <span className="v">{project.year}</span>
+        </div>
+        <div className="spec">
+          <span className="k">Stack</span>
+          <span className="v">{project.tags.join(", ")}</span>
+        </div>
+      </div>
 
-        <div className="detail-info">
-          <div>
-            <span>STATUS</span>
-            <h3>{project.status}</h3>
+      <div className="detail-cols">
+        <article className="detail-main">
+          <div className="prose">
+            <p>{project.longDescription}</p>
           </div>
 
-          <div>
-            <span>TECHNOLOGIES</span>
-            <div className="tech-list">
-              {project.technologies.map((tech) => (
-                <span key={tech}>{tech}</span>
+          <h2>
+            Notes<em>.</em>
+          </h2>
+          <ol className="notes">
+            {project.highlights.map((item, noteIndex) => (
+              <li key={item}>
+                <span className="n-num">{pad(noteIndex + 1)}</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ol>
+        </article>
+
+        <aside className="detail-aside">
+          <div className="side-block">
+            <span className="kicker">Stack</span>
+            <div className="stack-tags">
+              {project.tags.map((tag) => (
+                <span className="tag-pill" key={tag}>
+                  {tag}
+                </span>
               ))}
             </div>
           </div>
-        </div>
+
+          <div className="side-block">
+            <span className="kicker">Links</span>
+            {project.demo ? (
+              <a
+                className="side-link"
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Live project ↗
+              </a>
+            ) : null}
+            <a
+              className="side-link"
+              href={project.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Source code ↗
+            </a>
+          </div>
+
+          <div className="side-block">
+            <span className="kicker">Index</span>
+            <span style={{ color: "var(--mut)", fontSize: "11px", lineHeight: 1.7 }}>
+              {pad(index + 1)} of {pad(data.projects.length)} featured projects.{" "}
+              {data.archive.length} repositories in the full archive.
+            </span>
+          </div>
+        </aside>
+      </div>
+
+      <div className="next-project">
+        <span className="k">Next project</span>
+        <Link to={`/projects/${next.id}`} className="next-link">
+          {next.title} <span>↗</span>
+        </Link>
       </div>
     </section>
   );

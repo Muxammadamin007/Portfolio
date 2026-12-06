@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 function Preloader() {
@@ -16,7 +15,7 @@ function Preloader() {
     const timer = setTimeout(() => {
       sessionStorage.setItem("portfolio-loaded", "true");
       setVisible(false);
-    }, 1800);
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, [visible]);
@@ -30,17 +29,15 @@ function Preloader() {
           MK<span>.</span>
         </div>
 
-        <p className="loader-caption">
-          BUILDING DIGITAL EXPERIENCES
-        </p>
+        <p className="loader-caption">Building digital experiences</p>
 
         <div className="loader-line">
-          <span></span>
+          <span />
         </div>
 
         <div className="loader-bottom">
-          <span>PORTFOLIO / 2026</span>
-          <span>LOADING...</span>
+          <span>Portfolio / 2026</span>
+          <span>Loading…</span>
         </div>
       </div>
     </div>
